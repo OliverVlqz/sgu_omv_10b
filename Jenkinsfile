@@ -5,7 +5,7 @@ pipeline {
         // Parar los servicios que ya existen o en todo caso hacer caso omiso
         stage('Parando los servicios...') {
             steps {
-                bat '''
+                sh '''
                     docker compose -p sgu-omv-10b down
                 '''
             }
@@ -14,13 +14,13 @@ pipeline {
         // Eliminar las imagenes creadas por ese proyecto
         stage('Eliminando imágenes ateriores...') {
             steps {
-                bat '''
-                    for /f "delims=" %%i in ('docker images --filter "label=com.docker.compose.project=sgu-omv-10b" -q') do set IMAGES=%%i
-                    if not "%IMAGES%"=="" (
-                        docker rmi -f %IMAGES%
-                    ) else (
-                        echo No hay imagenes por eliminar
-                    )
+                sh '''
+                    IMAGES=$(docker images --filter "label=com.docker.compose.project=sgu-omv-10b" -q)
+                    if [ -n "$IMAGES" ]; then
+                        docker rmi -f $IMAGES
+                    else
+                        echo "No hay imagenes por eliminar"
+                    fi
                 '''
             }
         }
@@ -35,7 +35,7 @@ pipeline {
         // Construir y levantar los servicios
         stage('Construyendo y desplegando servicios...') {
             steps {
-                bat '''
+                sh '''
                     docker compose up --build -d
                 '''
             }
