@@ -1,4 +1,4 @@
-pipeline {
+bpipeline {
     agent any
 
     stages {

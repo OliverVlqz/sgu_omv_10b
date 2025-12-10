@@ -2,7 +2,7 @@ import Header from './components/header'
 import Table from './components/table'
 import Modal from './components/modal'
 import { useState, useEffect } from 'react'
-
+const env = import.meta.env
 function App() {
   const [users, setUsers] = useState([])
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -10,7 +10,9 @@ function App() {
 
   const fetchUsers = async () => {
     try {
-      const response = await fetch('http://localhost:8082/api/users/')
+      const response = await fetch(
+        `${env.VITE_API_PROTOCOL}://${env.VITE_API_HOST}:${env.VITE_API_PORT}${env.VITE_API_BASE}/users/`
+      )
       const data = await response.json()
       setUsers(data.data || [])
     } catch (error) {
@@ -35,9 +37,12 @@ function App() {
   const handleDeleteUser = async (id) => {
     if (window.confirm('¿Estás seguro de eliminar este usuario?')) {
       try {
-        await fetch(`http://localhost:8082/api/users/${id}`, {
-          method: 'DELETE',
-        })
+        await fetch(
+          `${env.VITE_API_PROTOCOL}://${env.VITE_API_HOST}:${env.VITE_API_PORT}${env.VITE_API_BASE}/users/${id}`,
+          {
+            method: 'DELETE',
+          }
+        )
         fetchUsers()
       } catch (error) {
         console.error('Error deleting user:', error)
@@ -51,8 +56,8 @@ function App() {
   }
 
   return (
-    <div className="min-h-screen bg-black">
-      <div className="container mx-auto px-4 py-8">
+    <div className='min-h-screen bg-black'>
+      <div className='container mx-auto px-4 py-8'>
         <Header onAddUser={handleAddUser} />
         <Table
           users={users}
